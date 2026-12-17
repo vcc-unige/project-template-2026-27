@@ -1,0 +1,37 @@
+# Services variables (environment variables/config files)
+# !! VAULT all cleartext secrets/passwords: 
+#  the agreed password is specified in the project slides
+
+# postgres
+
+# authelia
+authelia_db_user: authelia
+authelia_db_password: authelia_pass
+authelia_db: autheliadb
+authelia_url: "https://auth.{{ domain_name }}"
+authelia_port: 9091
+# openssl rand -hex 32
+authelia_storage_encryption_key: "1db45a3fc3120c048f20ef6f8b9b6824ff6fb95cc2a2801c21cdb0edd10451e0"
+# this path is for the Ansible role to generate the jwks key
+jwks_key_path: "{{ data_dir }}/jwks/"
+# OIDC clients list
+authelia_oidc_clients: []
+
+# moodle
+
+# grafana
+grafana_admin_user: admin
+grafana_admin_password: admin
+grafana_db_user: grafana
+grafana_db_password: grafana_pass
+grafana_db: grafanadb
+grafana_port: 3000
+
+# alloy
+alloy_port: 9000
+# change to reduce scrape frequency and resource usage 
+# (e.g., "data throughput is very high" warning)
+alloy_scrape_interval: 15s
+alloy_scrape_timeout: 10s
+postgres_exporter_user: exporter
+postgres_exporter_password: exporterpass

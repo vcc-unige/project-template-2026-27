@@ -1,0 +1,23 @@
+// Logs destination
+loki.write "logs" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
+
+// Define a relabeling rule to add the node name as a label
+prometheus.relabel "metrics" {
+  forward_to = [prometheus.remote_write.metrics.receiver]
+
+    rule {
+      target_label = "host"
+      replacement  = env("NODE")
+    }
+}
+
+// Metrics destination
+prometheus.remote_write "metrics" {
+  endpoint {
+    url = "http://prometheus:9090/api/v1/write"
+  }
+}

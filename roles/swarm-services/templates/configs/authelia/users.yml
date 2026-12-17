@@ -1,0 +1,20 @@
+users:
+  user:
+    #  docker run --rm authelia/authelia:4.39.14 authelia crypto hash generate bcrypt --password "userpass"
+    password: $2b$12$b7WVGZUft6f/4ZZLDor/AObQHbIo4OQVLZpn0T5E7qv08Zc7X/ocm
+    email: user@{{ domain_name }}
+    displayname: "Erika Mustermann"
+    given_name: "Erika"
+    family_name: "Mustermann"
+    groups:
+      - admins
+
+  user1:
+    # password: userpass
+    password: $2b$12$b7WVGZUft6f/4ZZLDor/AObQHbIo4OQVLZpn0T5E7qv08Zc7X/ocm
+    email: user1@{{ domain_name }}
+    displayname: "John Doe"
+    given_name: "John"
+    family_name: "Doe"
+    groups:
+      - users

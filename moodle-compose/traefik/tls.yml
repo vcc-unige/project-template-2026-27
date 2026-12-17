@@ -1,0 +1,4 @@
+tls:
+  certificates:
+    - certFile: /certs/vcc.crt
+      keyFile: /certs/vcc.key

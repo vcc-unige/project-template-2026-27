@@ -1,0 +1,35 @@
+{
+  "folders": [
+    {
+      "name": "VCC Project",
+      "path": "."
+    },
+    {
+      "name": "Configs",
+      "path": "./group_vars/all"
+    },    
+    {
+      "name": "Docker Images",
+      "path": "./roles/docker-images/files/images"
+    },    
+    {
+      "name": "Compose files",
+      "path": "./roles/swarm-services/templates/"
+    },
+    {
+      "name": "Service config files",
+      "path": "./roles/swarm-services/templates/configs"
+    }
+  ],
+  "settings": {
+    "files.eol": "\n",
+    "files.exclude": {
+      "**/.vagrant": true,
+      "**/.git": true,
+      "**/.gitkeep": true,
+      "compose.yml": true, 
+      "registry.yml": true,
+      "keepalived.yml": true
+    },
+  }
+}

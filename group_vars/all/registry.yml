@@ -1,0 +1,5 @@
+---
+# registry settings: private docker registry for swarm nodes
+use_private_registry: true
+registry_address: "registry.{{ domain_name }}:5000"
+registry_nuke_data_directory: false

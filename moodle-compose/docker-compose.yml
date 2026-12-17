@@ -1,0 +1,141 @@
+services:
+  traefik:
+    image: traefik:v3.8.1
+    command:
+      - --providers.docker=true
+      # enable web UI (disable it in production)
+      - "--api.insecure=true"
+      - --providers.docker.exposedbydefault=false
+      - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
+      - --entrypoints.web.http.redirections.entrypoint.to=websecure
+      - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      - --providers.file.filename=/etc/traefik/tls.yml
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8888:8080" # web UI
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik/tls.yml:/etc/traefik/tls.yml:ro
+      - ./certs:/certs:ro
+    networks:
+      net:
+        aliases:
+          - auth.vcc.local
+          - moodle.vcc.local
+
+  moodle-nginx:
+    build:
+      context: moodle
+      dockerfile: Containerfile
+      target: nginx
+    image: moodle-nginx
+    # ports:
+    #   - "80:80"
+    depends_on:
+      moodle-php:
+        condition: service_healthy
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.moodle.rule=Host(`moodle.vcc.local`)
+      - traefik.http.routers.moodle.entrypoints=websecure
+      - traefik.http.routers.moodle.tls=true
+      - traefik.http.services.moodle.loadbalancer.server.port=80
+    networks:
+      - net
+
+  moodle-php:
+    build:
+      context: moodle
+      dockerfile: Containerfile
+      target: php
+    image: moodle-php
+    environment:
+      OIDC_ISSUER: https://auth.vcc.local
+      OIDC_CLIENT_ID: moodle
+      OIDC_CLIENT_SECRET: moodle-secret
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        if php -r '
+          define("CLI_SCRIPT", true);
+          require("/var/www/moodle/config.php");
+          exit($$DB->get_field("config", "value", ["name" => "version"]) ? 0 : 1);
+        '; then
+          echo "Moodle already installed."
+        else
+          php admin/cli/install_database.php \
+            --agree-license \
+            --lang=en \
+            --fullname="VCC Moodle" \
+            --shortname="VCC" \
+            --adminuser="admin" \
+            --adminpass="admin" \
+            --adminemail="admin@vcc.local"
+        fi
+
+        php /usr/local/bin/configure-oidc.php
+        php /usr/local/bin/configure-metrics.php
+        exec docker-php-entrypoint php-fpm
+    healthcheck:
+      test:
+        - CMD
+        - php
+        - -r
+        - '$$s = @fsockopen("127.0.0.1", 9000); exit($$s ? 0 : 1);'
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 120s
+    volumes:
+      - moodledata:/var/moodledata
+      - ./certs/vcc.crt:/etc/ssl/certs/vcc.crt:ro
+      - ./moodle/tls.ini:/usr/local/etc/php/conf.d/tls.ini:ro
+      - ./moodle/configure-oidc.php:/usr/local/bin/configure-oidc.php:ro
+      - ./moodle/configure-metrics.php:/usr/local/bin/configure-metrics.php:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - net
+
+  db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: moodle
+      POSTGRES_USER: moodle
+      POSTGRES_PASSWORD: moodle
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moodle -d moodle"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    networks:
+      - net
+
+  authelia:
+    image: authelia/authelia:4.39
+    environment:
+      X_AUTHELIA_CONFIG_FILTERS: template
+    volumes:
+      - ./authelia:/config:ro
+      - authelia-data:/data
+    networks:
+      - net
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.authelia.rule=Host(`auth.vcc.local`)
+      - traefik.http.routers.authelia.entrypoints=websecure
+      - traefik.http.routers.authelia.tls=true
+      - traefik.http.services.authelia.loadbalancer.server.port=9091
+volumes:
+  moodledata:
+  postgres-data:
+  authelia-data:
+
+networks:
+  net:

@@ -1,0 +1,10 @@
+ARG PHPFPM_VERSION=8.4-fpm-bookworm
+ARG NGINX_VERSION=1.31.11-alpine3.24-slim
+FROM php:${PHPFPM_VERSION} AS build
+
+ARG MOODLE_REF=v5.2.6
+WORKDIR /var/www/moodle
+
+FROM php:${PHPFPM_VERSION} AS php
+
+FROM nginx:$NGINX_VERSION AS nginx

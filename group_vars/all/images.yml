@@ -1,0 +1,24 @@
+---
+# docker images to build using files in roles/docker-images/files/images/[image_name]
+docker_build_images:
+  - authelia
+  - grafana
+  - name: moodle-nginx
+    context: moodle
+    target: nginx
+  - name: moodle-php
+    context: moodle
+    target: php
+
+# build args for each image
+docker_build_args:
+  moodle-nginx: &moodle_build_args
+    MOODLE_REF: "v5.2.6"
+    PHPFPM_VERSION: "8.4-fpm-bookworm"
+    NGINX_VERSION: "1.31.11-alpine3.24-slim"
+
+  moodle-php: *moodle_build_args
+  authelia:
+    VERSION: "4.39.28"
+  grafana:
+    VERSION: "13.3.3"

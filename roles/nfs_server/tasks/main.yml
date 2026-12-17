@@ -1,0 +1,34 @@
+---
+- name: "Create NFS share directory"
+  ansible.builtin.file:
+    path: "{{ nfs_dir }}"
+    state: directory
+- name: Install NFS server
+  ansible.builtin.apt:
+    name: nfs-kernel-server
+- name: Start NFS server
+  ansible.builtin.systemd:
+    name: nfs-kernel-server.service
+    state: started
+    enabled: true
+- name: Configure exports
+  ansible.builtin.template:
+    src: exports
+    dest: /etc/exports
+  notify:
+    - Restart NFS server
+
+## check exports
+- block:
+  - name: Apply notifiers
+    ansible.builtin.meta: flush_handlers
+  - name: Get verbose export list
+    ansible.builtin.command: exportfs -v
+    register: exportfs_verbose
+    changed_when: false
+  - name: Assert that the export exists with correct options
+    ansible.builtin.assert:
+      that:
+        - exportfs_verbose.stdout is search(storage_network | regex_escape ~ '\\s*\\(.*rw.*no_root_squash.*\\)')
+      fail_msg: "Export for {{ storage_network }} is missing or has incorrect options"
+  when: enable_asserts

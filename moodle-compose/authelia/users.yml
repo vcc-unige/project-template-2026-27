@@ -1,0 +1,10 @@
+users:
+  mario:
+    displayname: Mario Rossi
+    given_name: Mario
+    family_name: Rossi
+    # docker run --rm authelia/authelia:4.39 authelia crypto hash generate argon2   --password 'mario'
+    password: $argon2id$v=19$m=65536,t=3,p=4$KE1+0FfpXz5Jx9JNQzsoiQ$juoMWD+OpqCcrTh2LnO/17kBl26yD+xn/jD3K9uec6o
+    email: mario@vcc.local
+    groups:
+      - students

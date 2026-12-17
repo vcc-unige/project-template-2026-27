@@ -1,0 +1,26 @@
+---
+- name: "Create NFS share directory"
+  ansible.builtin.file:
+    path: "{{ nfs_dir }}"
+    state: directory
+- name: Install NFS client
+  ansible.builtin.apt:
+    name: nfs-common
+- name: Mount NFS share
+  ansible.posix.mount:
+    src: "storage.{{ domain_name }}:{{ nfs_dir }}"
+    path: "{{ nfs_dir }}"
+    opts: rw
+    state: mounted
+    fstype: nfs
+
+## check mount
+- block:
+  - name: Get mount information
+    command: cat /proc/mounts
+    register: mounts_out
+  - assert:
+      that:
+        - mounts_out.stdout is search('storage\\.' ~ domain_name | regex_escape ~ ':/data.*clientaddr=' ~ storage_IP | regex_escape ~ '.*')
+      fail_msg: "NFS share not mounted correctly"
+  when: enable_asserts

@@ -1,0 +1,9 @@
+// cadvisor (https://grafana.com/docs/alloy/latest/reference/components/prometheus/prometheus.exporter.cadvisor/)
+prometheus.exporter.cadvisor "cadvisor_metrics" {
+  docker_host = "unix:///var/run/docker.sock"
+}
+
+prometheus.scrape "cadvisor_scraper" {
+  targets    = prometheus.exporter.cadvisor.cadvisor_metrics.targets
+  forward_to = [prometheus.relabel.metrics.receiver]
+}

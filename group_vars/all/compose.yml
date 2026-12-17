@@ -1,0 +1,23 @@
+#### COMPOSE #####
+
+# # compose services configuration
+# # Create directories to persist container data on {{ data_dir }}/[data_directory]
+# compose_data_directories:
+#   - mysql
+# compose_nuke_data_directories: true # you WILL lose your data
+
+# # List of directories to copy files from roles/compose-services/templates/configs/[config_directory]
+# # to {{ data_dir }}/configs/[config_directory] applying templating
+# compose_config_directories:
+#   - wordpress
+#   - certs
+#   - traefik
+#   - authelia
+# compose_nuke_config_directories: true # you WILL lose your data
+
+# # List of files to deploy the compose from roles/compose-services/templates/
+# compose_file_names:
+#   - docker-compose.yml
+#   - traefik-compose.yml
+#   - authelia-compose.yml
+# compose_recreate: true # redeploy the compose stack

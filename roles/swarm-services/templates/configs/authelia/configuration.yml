@@ -1,0 +1,49 @@
+server:
+  address: "tcp://0.0.0.0:{{ authelia_port }}"
+log:
+  level: info
+
+authentication_backend:
+  password_reset:
+    disable: true
+  file:
+    path: /config/users.yml
+
+session:
+  secret: {{ authelia_storage_encryption_key }}
+  cookies:
+    - name: authelia_session
+      domain: {{ domain_name }}
+      authelia_url: https://auth.{{ domain_name }}
+  redis:
+    host: redis
+    port: 6379
+    database_index: 0
+     
+access_control:
+  default_policy: deny
+  rules:
+    - domain: auth.{{ domain_name }}
+      policy: one_factor
+
+identity_providers:
+  oidc:
+    jwks:
+      - algorithm: RS256
+        use: sig
+        key: {% raw %}{{ secret "/run/secrets/jwks_key" | mindent 10 "|" | msquote }}{% endraw %}
+
+  #  clients:
+
+storage:
+  # local: 
+  #   path: /config/db.sqlite3
+  # postgres:
+  # encryption_key: 
+
+notifier:
+  disable_startup_check: true
+  filesystem:
+    filename: /config/notification.txt
+
+# metrics configuration

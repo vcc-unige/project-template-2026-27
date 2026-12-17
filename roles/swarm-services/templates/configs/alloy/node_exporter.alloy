@@ -1,0 +1,8 @@
+// node exporter (https://grafana.com/docs/alloy/latest/reference/components/prometheus/prometheus.exporter.unix/)
+prometheus.exporter.unix "host" {}
+
+prometheus.scrape "host_metrics_scraper" {
+  targets = prometheus.exporter.unix.host.targets 
+  job_name = "node_exporter" 
+  forward_to = [prometheus.relabel.metrics.receiver]
+}

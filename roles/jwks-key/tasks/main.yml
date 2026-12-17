@@ -1,0 +1,22 @@
+---
+- name: Create jwks key directory
+  file:
+    path: "{{ jwks_key_path }}"
+    state: directory
+    mode: "0700"
+
+- name: Generate jwks key
+  community.crypto.openssl_privatekey:
+    path: "{{ jwks_key_path }}/jwks.key"
+    size: 4096
+    type: RSA
+    mode: "0600"
+    owner: root
+    group: root
+
+# to register the jwks key as an external docker secret
+# - name: create docker secret for jwks private key
+#   community.docker.docker_secret:
+#     name: authelia_oidc_private_key
+#     data: "{{ lookup('file', '{{ jwks_key_path }}/jwks.key') }}"
+#     state: present

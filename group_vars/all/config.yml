@@ -1,0 +1,19 @@
+---
+# include control node in targets (used for three node swarm setups)
+include_controlnode_in_targets: false
+
+# networks
+workload_network: 192.168.255.0/24
+storage_network: 10.10.255.0/24
+
+# domain name
+domain_name: vcc.local
+
+# data directory: where persistent data is stored on each target node
+data_dir: "/data"
+
+# Enable/disable asserts 
+enable_asserts: true
+
+# Production/Development mode
+production_mode: false

@@ -1,0 +1,51 @@
+---
+# swarm settings
+swarm_force_reinit: false # force reinitialization of swarm on all nodes
+
+# swarm services configuration
+# Create directories to persist container data on {{ data_dir }}/[data_directory]
+stack_data_directories:
+  - pgdata
+  - redis
+  - moodle
+  - grafana
+  - loki_data
+  - prometheus_data
+stack_nuke_data_directories: true # you WILL lose your data
+
+# Set specific ownership/permissions for data directories
+stack_dir_permissions:
+  moodle:
+    owner: "33"
+    group: "33"
+    mode: "0750"
+  grafana:
+    owner: "472"
+    group: "472"
+    mode: "0750"
+  loki_data:
+    owner: "10001"
+    group: "10001"
+    mode: "0750"
+  prometheus_data:
+    owner: "65534"
+    group: "65534"
+    mode: "0750"
+
+# List of directories to copy files from roles/swarm-services/templates/configs/[config_directory]
+# to {{ data_dir }}/configs/[config_directory] applying templating
+stack_config_directories: 
+  - traefik
+  - pgsql
+  - authelia
+  - grafana
+  - alloy
+  - prometheus
+stack_nuke_config_directories: true # you WILL lose your data
+
+# List of compose files to deploy the stack from roles/swarm-services/templates/
+stack_file_names:
+  - traefik-compose.yml
+  - monitoring-compose.yml
+  - docker-compose.yml
+stack_recreate: true

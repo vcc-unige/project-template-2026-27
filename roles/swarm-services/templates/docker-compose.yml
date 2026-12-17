@@ -1,0 +1,50 @@
+services:
+  db:
+    image: postgres:18.7-alpine
+    deploy:
+      replicas: 1
+    networks:
+      - net
+
+  moodle-nginx:
+    image: "{{ registry_address }}/moodle-nginx"
+    deploy:
+      replicas: 2
+    networks:
+      - net
+
+  moodle-php:
+    image: "{{ registry_address }}/moodle-php"
+    deploy:
+      replicas: 2
+    networks:
+      - net
+
+  redis:
+    image: redis:8.6.10-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+    volumes:
+      - "{{ data_dir }}/redis:/data"
+    networks:
+      - net
+
+  authelia:
+    image: "{{ registry_address }}/authelia"
+    deploy:
+      replicas: 2
+    secrets:
+      - jwks_key
+    environment:
+      X_AUTHELIA_CONFIG_FILTERS: template
+    volumes:
+      - "{{ data_dir }}/configs/authelia:/config"
+    networks:
+      - net
+
+secrets:
+  jwks_key:
+    file: "{{ data_dir }}/jwks/jwks.key"
